@@ -40,6 +40,29 @@
   .portfolio-project-card > a > img, .portfolio-project-card > a > .portfolio-project-title { transition: none; }
 }
 
+#PAGES_CONTAINER #comp-mtc2wbc3 [data-mesh-id="comp-mtc2wbc3inlineContent-gridContainer"] {
+  display: block !important;
+  width: 100% !important;
+  min-height: 0 !important;
+}
+.portfolio-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(40px, 4vw, 80px) clamp(18px, 2.2vw, 44px);
+  width: min(92vw, 1800px);
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 96px) 0;
+}
+#PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-card {
+  position: relative !important;
+  inset: auto !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  transform: none !important;
+  align-self: start;
+}
 #PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-card.wixui-image {
   height: auto !important;
   aspect-ratio: auto !important;
@@ -50,6 +73,14 @@
   aspect-ratio: var(--portfolio-cover-ratio);
   width: 100%;
 }
+.portfolio-custom-card > [data-project-cover] {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: clamp(8px, .6vw, 16px);
+}
+.portfolio-cover-placeholder { background: #ececec; }
 .portfolio-project-card > a[data-project-cover] > img {
   position: absolute;
   inset: 0;
@@ -57,19 +88,117 @@
   height: 100%;
   object-fit: cover;
 }
+#PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-name,
 #PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-medium {
-  margin: clamp(12px, .75vw, 24px) 0 0 !important;
   padding: 0;
   color: #111;
   font-family: google-sans, sans-serif !important;
-  font-size: clamp(20px, 1.25vw, 36px) !important;
-  font-weight: 700 !important;
-  line-height: 1.5 !important;
-  letter-spacing: .04em !important;
   text-align: left;
+}
+#PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-name {
+  margin: clamp(12px, .8vw, 18px) 0 0 !important;
+  font-size: clamp(18px, 1.35vw, 28px) !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+#PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-medium {
+  margin: 4px 0 0 !important;
+  font-size: clamp(14px, .9vw, 18px) !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  letter-spacing: .02em !important;
 }
 .portfolio-responsive #PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-card { margin: 0 !important; }
 .portfolio-responsive #PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-medium { font-size: clamp(17px, 1.8vw, 24px) !important; }
 @media (min-width: 700px) {
   .portfolio-responsive .portfolio-project-card > a[data-project-cover] { aspect-ratio: 16 / 9; }
+}
+
+@media (max-width: 1023px) {
+  .portfolio-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 699px) {
+  .portfolio-home-grid {
+    grid-template-columns: 1fr;
+    width: 100%;
+    gap: 34px;
+    padding: 20px 0 36px;
+  }
+}
+
+/* Reference layout: uniform 16:9 covers, square corners, plain title below. */
+.portfolio-home-grid { row-gap: clamp(56px, 5.5vw, 120px); }
+.portfolio-home-grid .portfolio-project-card > [data-project-cover] {
+  aspect-ratio: 16 / 9 !important;
+  border-radius: 0 !important;
+}
+.portfolio-home-grid .portfolio-project-card { overflow: visible !important; }
+#PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-name {
+  margin-top: clamp(16px, 1.3vw, 28px) !important;
+  font-weight: 400 !important;
+  font-size: clamp(18px, 1.5vw, 32px) !important;
+  color: #111 !important;
+}
+#PAGES_CONTAINER #comp-mtc2wbc3 .portfolio-project-medium { color: #777 !important; }
+
+/* Section labels above the grid and the Instagram button below it. */
+.portfolio-home-heading,
+.portfolio-home-after {
+  width: min(92vw, 1800px);
+  margin: 0 auto;
+}
+.portfolio-home-heading { padding-top: clamp(48px, 5vw, 120px); }
+.portfolio-home-after { display: flex; justify-content: center; padding-bottom: clamp(48px, 5vw, 120px); }
+.portfolio-home-heading > div,
+.portfolio-home-after > div {
+  position: relative !important;
+  inset: auto !important;
+  left: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  max-width: 100%;
+  transform: none !important;
+}
+.portfolio-home-heading > div + div { margin-top: clamp(8px, .8vw, 20px) !important; }
+.portfolio-home-heading + .portfolio-home-grid { padding-top: clamp(24px, 2.5vw, 56px); }
+.portfolio-home-heading h2, .portfolio-home-heading h2 span { font-size: clamp(56px, 7vw, 160px) !important; line-height: 1 !important; }
+@media (max-width: 699px) {
+  .portfolio-home-heading, .portfolio-home-after { width: 100%; }
+  .portfolio-home-heading h2, .portfolio-home-heading h2 span { font-size: clamp(40px, 12vw, 72px) !important; }
+}
+
+/* Animated covers: still frame by default, 5s loop while hovered. */
+.portfolio-project-card > a[data-project-cover] > video.portfolio-cover-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: block; background: #ececec;
+  transition: filter 280ms ease, transform 280ms ease;
+}
+/* A still frame sits over the video until it is actually playing. */
+.portfolio-project-card > a[data-project-cover] > img.portfolio-cover-still {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: opacity 150ms ease;
+}
+.portfolio-project-card > a.is-playing > img.portfolio-cover-still { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-project-card > a[data-hover-video]:hover > .portfolio-project-title { opacity: 0; }
+  .portfolio-project-card > a[data-hover-video]:hover > img { filter: none !important; transform: none !important; }
+}
+
+/* Keep the site header (name + Home / Work / About) on screen while scrolling. */
+#SITE_HEADER {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+}
+
+/* Fullscreen video: show the whole frame (fit top to bottom), never crop. */
+video:fullscreen, video:-webkit-full-screen {
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  background: #000 !important;
 }
