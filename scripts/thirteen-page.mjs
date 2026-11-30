@@ -49,9 +49,7 @@ export function applyThirteenPage(html, paths, css) {
       </div>
     </section>
 
-    <section class="pj-section" aria-labelledby="pj-brand">
-      <p class="pj-label">Brand system</p>
-      <h2 class="pj-h2" id="pj-brand">Logo, typography and color</h2>
+    <section class="pj-section" aria-label="Brand identity">
       <figure class="pj-wide"><img src="${src('brand-system.jpg')}" alt="Logo in Garamond with a red play icon; Abril Fatface, Adobe Garamond Pro and Fastpen type; five-color palette" width="1920" height="1080" loading="lazy"><figcaption>Garamond logo with a play icon · Abril Fatface, Adobe Garamond Pro and Fastpen · charcoal, gray, beige, off-white and red</figcaption></figure>
     </section>
 
@@ -70,10 +68,11 @@ export function applyThirteenPage(html, paths, css) {
       color: #fff;
     }
     .pj-thirteen-dark .pj-story-body p { color: #e8e8e8; }
-    .pj-thirteen-dark .pj-meta { border-color: #333; }
+    .pj-thirteen-dark .pj-meta { border-top: 0; padding-top: 0; }
     .pj-thirteen-dark .pj-wide img { border-color: #242424; }
     #SITE_HEADER, #SITE_FOOTER { background: #080808 !important; }
-    #SITE_HEADER a, #SITE_HEADER p, #SITE_FOOTER a, #SITE_FOOTER p { color: #fff !important; }
+    #SITE_HEADER :is(a, p, span, div),
+    #SITE_FOOTER :is(a, p, span, div) { color: #fff !important; }
   `;
   return finishProjectPage(html, {page, css: darkTheme, title: '13 REASONS WHY'});
 }
