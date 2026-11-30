@@ -45,7 +45,7 @@ export function applyThirteenPage(html, paths, css) {
       <h2 class="pj-h2" id="pj-platforms">Netflix and Instagram</h2>
       <div class="pj-stagger">
         <figure>${loop('social-platform.mp4', 'Netflix title page with the new identity')}<figcaption>Netflix title page</figcaption></figure>
-        <figure><img src="${src('instagram.jpg')}" alt="Three Instagram post and story mockups with the new title" width="1434" height="824" loading="lazy"><figcaption>Instagram posts and story</figcaption></figure>
+        <figure><img src="${src('instagram.jpg')}" alt="Three Instagram post and story mockups with the new title" width="1434" height="812" loading="lazy"><figcaption>Instagram posts and story</figcaption></figure>
       </div>
     </section>
 
