@@ -9,7 +9,7 @@ export const thirteenPageFiles = [
 
 export function applyThirteenPage(html, paths, css) {
   const {src, loop, film} = mediaHelpers(paths, 'thirteen-reasons-video');
-  const page = `<article class="pj" aria-labelledby="pj-title">
+  const page = `<article class="pj pj-thirteen-dark" aria-labelledby="pj-title">
     <header class="pj-header">
       <h1 class="pj-title" id="pj-title">13 Reasons Why<span class="pj-subtitle">Network Branding &amp; Design</span></h1>
       <dl class="pj-meta">
@@ -61,5 +61,19 @@ export function applyThirteenPage(html, paths, css) {
       <figure class="pj-wide"><img src="${src('storyboard.jpg')}" alt="Sketched initial storyboard beside frames from the revised title sequence" width="1920" height="1080" loading="lazy"><figcaption>Left: initial sketched storyboard · Right: revised direction, built from scanned documents, handwritten notes and fragmented memories</figcaption></figure>
     </section>
   </article>`;
-  return finishProjectPage(html, {page, css, title: '13 REASONS WHY'});
+  const darkTheme = `${css}
+    html, body, #SITE_CONTAINER, #site-root, #masterPage, #PAGES_CONTAINER,
+    #SITE_PAGES, #comp-mvqv0848 { background: #080808 !important; }
+    .pj-thirteen-dark {
+      --pj-ink: #fff;
+      --pj-muted: #aaa;
+      color: #fff;
+    }
+    .pj-thirteen-dark .pj-story-body p { color: #e8e8e8; }
+    .pj-thirteen-dark .pj-meta { border-color: #333; }
+    .pj-thirteen-dark .pj-wide img { border-color: #242424; }
+    #SITE_HEADER, #SITE_FOOTER { background: #080808 !important; }
+    #SITE_HEADER a, #SITE_HEADER p, #SITE_FOOTER a, #SITE_FOOTER p { color: #fff !important; }
+  `;
+  return finishProjectPage(html, {page, css: darkTheme, title: '13 REASONS WHY'});
 }
