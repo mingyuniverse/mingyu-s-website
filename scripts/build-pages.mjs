@@ -112,7 +112,7 @@ function adapt(html, mobile, route) {
   if (!mobile) html = applyFluidDesktop(html, {referenceWidth: desktopLayouts[route]});
   if (route === 'about') html = applyAbout(html);
   if (route === 'selected-work') html = applyCollectionIndex(html);
-  if (route === '') html = applyHomeProjects(html, {mobile, cubeCover: {video: cubePaths['cover.mp4'], poster: cubePaths['cover-poster.jpg']}, videoCovers: {'comp-mvqvldh5': {video: nothingPaths['cover.mp4'], poster: nothingPaths['cover-poster.jpg'], href: './not'}, 'comp-mtc2wbcb2': {video: stillCoverAssets['cover.mp4'].path, poster: stillCoverAssets['cover-poster.jpg'].path, href: './butter'}, 'comp-mtc4ixz1': {video: thirteenAssets['cover.mp4'].path, poster: thirteenAssets['cover-poster.jpg'].path, href: './13reasons-why'}}});
+  if (route === '') html = applyHomeProjects(html, {mobile, cubeCover: {video: cubePaths['cover.mp4'], poster: cubePaths['cover-poster.jpg']}, videoCovers: {'comp-mvqvldh5': {video: nothingPaths['cover.mp4'], poster: nothingPaths['cover-poster.jpg'], href: './not'}, 'comp-mtc2wbcb2': {video: stillCoverAssets['cover.mp4'].path, poster: stillCoverAssets['cover-poster.jpg'].path, href: './butter'}, 'comp-mtc4ixz1': {video: thirteenAssets['cover.mp4'].path, poster: thirteenAssets['cover-poster.jpg'].path, href: './13reasons-why'}, 'comp-mtc4xx77': {video: roomAssets['main.mp4'].path, poster: roomAssets['A1_01.jpg'].path, href: './weverse', loopSeconds: 4.2}}});
   if (route === cubeWorldsRoute) html = applyCubeWorlds(html, cubePaths, projectPageCss);
   html = applyCollections(html, route);
   if (html.includes('id="comp-mtbucj2u"')) html = applyAmtrak(html, amtrakPaths);

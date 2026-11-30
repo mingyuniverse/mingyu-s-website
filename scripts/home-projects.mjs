@@ -4,7 +4,7 @@ const sourceProjects = [
   ['comp-mvqvldh5', 'comp-mvqvm027', 'Nothing', '3D Logo Animation'],
   ['comp-mtc3ebrh', 'comp-mtc3fbe0', 'Amtrak', 'Illustration & Motion'],
   ['comp-mtc4ixz1', 'comp-mtc4n5vu', '13 Reasons Why', 'Broadcast Design'],
-  ['comp-mtc4xx77', 'comp-mtc51q57', 'Room Design — Backroom', '3D Modeling'],
+  ['comp-mtc4xx77', 'comp-mtc51q57', 'Backroom', '3D Modeling'],
   ['comp-mtc2wbcb2', 'comp-mtc3r0oi', 'Abstract Objects', '3D Modeling'],
   ['comp-mtc4al72', 'comp-mtc4eqp4', 'To Write Love on Her Arms', 'PSA'],
   ['comp-mtc46fey', 'comp-mtc41alv', 'Apple Music', '2D Visual Beats'],
@@ -29,7 +29,7 @@ export const homeProjects = [
   ['comp-mtc2wbcb2', 'comp-mtc3r0oi', 'Abstract Objects', '3D Modeling'],
   ['comp-mtc4ixz1', 'comp-mtc4n5vu', '13 Reasons Why', 'Broadcast Design'],
   ['comp-mtc3ebrh', 'comp-mtc3fbe0', 'Amtrak', 'Illustration & Motion'],
-  ['comp-mtc4xx77', 'comp-mtc51q57', 'Room Design — Backroom', '3D Modeling'],
+  ['comp-mtc4xx77', 'comp-mtc51q57', 'Backroom', '3D Modeling'],
   ['comp-mtc4uugv', 'comp-mtc511bg', '1984', 'Title Sequence'],
   ['comp-mtc4al72', 'comp-mtc4eqp4', 'To Write Love on Her Arms', 'PSA'],
   ['butter', null, 'Butter', 'Kinetic Typography'],
@@ -78,9 +78,10 @@ function placeholderCard(className, title, medium, href) {
 }
 
 // Animated covers stay on their first frame and play a 5-second loop on hover.
-function videoCoverCard(className, title, medium, href, video, poster) {
+function videoCoverCard(className, title, medium, href, video, poster, loopSeconds = null) {
+  const loopData = Number.isFinite(loopSeconds) ? ` data-loop-seconds="${loopSeconds}"` : '';
   return `<article class="portfolio-project-card portfolio-custom-card ${className}">
-    <a href="${href}" aria-label="${escapeHtml(title)}" data-project-cover data-hover-video>
+    <a href="${href}" aria-label="${escapeHtml(title)}" data-project-cover data-hover-video${loopData}>
       <video class="portfolio-cover-video" src="${video}" poster="${poster}" muted loop playsinline preload="metadata" aria-hidden="true"></video>
       <img class="portfolio-cover-still" src="${poster}" alt="" aria-hidden="true">
       <span class="portfolio-project-title" aria-hidden="true">${escapeHtml(title)}</span>
@@ -103,6 +104,11 @@ const hoverVideoScript = `<script>(() => {
   const stop = link => { const v = link.querySelector('video'); link.classList.remove('is-playing'); if (!v) return; v.pause(); v.currentTime = 0; };
   const bind = () => document.querySelectorAll('[data-hover-video]').forEach(link => {
     if (link.dataset.hoverBound) return; link.dataset.hoverBound = '1';
+    const v = link.querySelector('video');
+    const limit = Number(link.dataset.loopSeconds);
+    if (v && Number.isFinite(limit) && limit > 0) v.addEventListener('timeupdate', () => {
+      if (v.currentTime >= limit) { v.currentTime = 0; if (!v.paused) v.play().catch(() => {}); }
+    });
     link.addEventListener('mouseenter', () => start(link));
     link.addEventListener('mouseleave', () => stop(link));
     link.addEventListener('focus', () => start(link));
@@ -144,7 +150,7 @@ export function applyHomeProjects(html, {mobile = false, cubeCover, videoCovers 
 
   for (const [id, cover] of Object.entries(videoCovers)) {
     const [, , title, medium] = sourceProjects.find(([imageId]) => imageId === id);
-    cards.set(id, videoCoverCard(`${id}-card`, title, medium, cover.href, cover.video, cover.poster));
+    cards.set(id, videoCoverCard(`${id}-card`, title, medium, cover.href, cover.video, cover.poster, cover.loopSeconds));
   }
   cards.set('cube-worlds', cubeCover ? cubeWorldsCard(cubeCover) : placeholderCard('cube-worlds-card', 'Cube Worlds', 'Projection Mapping'));
   cards.set('butter', butterCard());
