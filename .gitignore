@@ -4,3 +4,5 @@ __pycache__/
 .sites-runtime/
 .sites-checkout/
 .capture-cache/
+assets/projects/cube-worlds/film.part*
+assets/projects/cube-worlds/poster.jpg
