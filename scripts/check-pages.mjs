@@ -25,7 +25,12 @@ for (const [navigator, compact] of [
 ]) {
   assert.equal(vm.runInNewContext(`${deviceLayout}\nportfolioUsesCompactLayout()`, {navigator}), compact);
 }
+const redirected = new Set(['portfolio-collections/motion-media-design/project-title-2', 'portfolio-collections/motion-media-design/project-title-6', 'portfolio-collections/motion-media-design']);
 for (const route of routes) {
+  if (redirected.has(route)) {
+    assert.ok(readFileSync(resolve(root, 'dist', route, 'index.html'), 'utf8').includes('location.replace'), `Missing redirect: ${route}`);
+    continue;
+  }
   assert.ok(Number.isInteger(desktopLayouts[route]) && desktopLayouts[route] >= 1000 && desktopLayouts[route] <= 2400, `Missing desktop sizing: ${route}`);
   const entry = readFileSync(resolve(root, 'dist', route, 'index.html'), 'utf8');
   assert.ok(entry.startsWith('<!DOCTYPE html>'));
@@ -65,7 +70,7 @@ assert.ok(existsSync(resolve(root, 'dist/.nojekyll')));
 assert.ok(existsSync(resolve(root, 'dist/home/index.html')));
 assert.ok(readFileSync(resolve(root, 'dist/robots.txt'), 'utf8').includes('Sitemap: https://mingyuniverse.com/sitemap.xml'));
 const sitemap = readFileSync(resolve(root, 'dist/sitemap.xml'), 'utf8');
-for (const route of routes.filter(route => !['blank', 'fullscreen-page'].includes(route))) assert.ok(sitemap.includes(`<loc>${canonicalFor(route)}</loc>`), route);
+for (const route of routes.filter(route => !['blank', 'fullscreen-page'].includes(route) && !redirected.has(route))) assert.ok(sitemap.includes(`<loc>${canonicalFor(route)}</loc>`), route);
 assert.ok(readFileSync(resolve(root, 'dist/index.html'), 'utf8').includes('<title>Mingyuniverse |'));
 for (const file of ['view-desktop.html', 'view-mobile.html']) {
   const home = readFileSync(resolve(root, 'dist', file), 'utf8');
@@ -83,14 +88,14 @@ console.log(`Verified ${routes.length} routes with desktop/phone documents, self
 const projectPages = [
   ['not', 'nothing-video', 4, 5],
   ['cube-worlds', 'cube-worlds-video', 5, 4],
-  ['weverse', 'room-design-video', 1, 3],
+  ['weverse', 'room-design-video', 1, 6],
   ['13reasons-why', 'thirteen-reasons-video', 3, 3],
   ['butter', 'still-video', 1, 5],
   ['blank', null, 0, 4],
   ['apple-music', 'apple-music-video', 1, 15],
-  ['1984', 'mome729-video', 1, 0],
-  ['towriteloveonherarms', 'mome729-video', 1, 0],
-  ['portfolio-collections/motion-media-design/project-title-4', 'amtrak-video', 2, 14],
+  ['1984', 'nineteen-film', 1, 8],
+  ['towriteloveonherarms', 'twloha-film', 1, 0],
+  ['portfolio-collections/motion-media-design/project-title-4', 'amtrak-film', 2, 17],
 ];
 for (const [route, videoClass, videos, images] of projectPages) {
   for (const layout of ['desktop', 'mobile']) {

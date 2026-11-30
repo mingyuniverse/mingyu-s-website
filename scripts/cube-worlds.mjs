@@ -22,9 +22,9 @@ export function applyCubeWorlds(html, paths, css) {
     <header class="pj-header">
       <h1 class="pj-title" id="pj-title">Cube Worlds<span class="pj-subtitle">Projection Mapping</span></h1>
       <dl class="pj-meta">
-        <div><dt>Category</dt><dd>3D Animation · Projection Mapping</dd></div>
-        <div><dt>Year</dt><dd>2026</dd></div>
+        <div><dt>Role</dt><dd>Design · 3D Animation · Projection Mapping</dd></div>
         <div><dt>Tools</dt><dd>Cinema 4D · Redshift · After Effects</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
       </dl>
     </header>
 

@@ -11,9 +11,9 @@ export function applyStillLifePage(html, paths, css) {
     <header class="pj-header">
       <h1 class="pj-title" id="pj-title">Abstract Objects<span class="pj-subtitle">3D Modeling</span></h1>
       <dl class="pj-meta">
-        <div><dt>Category</dt><dd>3D Modeling · Still Life</dd></div>
-        <div><dt>Year</dt><dd>2026</dd></div>
+        <div><dt>Role</dt><dd>3D Modeling · Look Development</dd></div>
         <div><dt>Tools</dt><dd>Cinema 4D · Redshift</dd></div>
+        <div><dt>Year</dt><dd>2026</dd></div>
       </dl>
     </header>
 

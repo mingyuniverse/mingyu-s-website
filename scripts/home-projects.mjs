@@ -95,8 +95,11 @@ function cubeWorldsCard(cover) {
   return videoCoverCard('cube-worlds-card', 'Cube Worlds', 'Projection Mapping', './cube-worlds', cover.video, cover.poster);
 }
 
-function butterCard() {
-  return placeholderCard('butter-card', 'Butter', 'Kinetic Typography', '/portfolio-collections/motion-media-design/kinetic-typography-butter');
+function butterCard(cover) {
+  const href = './portfolio-collections/motion-media-design/kinetic-typography-butter';
+  return cover
+    ? videoCoverCard('butter-card', 'Butter', 'Kinetic Typography', href, cover.video, cover.poster)
+    : placeholderCard('butter-card', 'Butter', 'Kinetic Typography', href);
 }
 
 const hoverVideoScript = `<script>(() => {
@@ -114,10 +117,17 @@ const hoverVideoScript = `<script>(() => {
     link.addEventListener('focus', () => start(link));
     link.addEventListener('blur', () => stop(link));
   });
-  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', bind) : bind();
+  // Touch screens have no hover: play the cover that sits in the middle of the screen.
+  const touch = () => {
+    if (!matchMedia('(hover: none)').matches || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(entries => entries.forEach(({target, isIntersecting}) => isIntersecting ? start(target) : stop(target)), {rootMargin: '-30% 0px -30% 0px', threshold: 0.01});
+    document.querySelectorAll('[data-hover-video]').forEach(link => io.observe(link));
+  };
+  const init = () => { bind(); touch(); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 })();</script>`;
 
-export function applyHomeProjects(html, {mobile = false, cubeCover, videoCovers = {}} = {}) {
+export function applyHomeProjects(html, {mobile = false, cubeCover, butterCover, videoCovers = {}} = {}) {
   const cards = new Map();
   for (const [imageId, captionId, title, medium] of sourceProjects) {
     const caption = new RegExp(`<div\\b[^>]*\\bid="${captionId}"[^>]*>[\\s\\S]*?<\\/div>`);
@@ -153,11 +163,11 @@ export function applyHomeProjects(html, {mobile = false, cubeCover, videoCovers 
     cards.set(id, videoCoverCard(`${id}-card`, title, medium, cover.href, cover.video, cover.poster, cover.loopSeconds));
   }
   cards.set('cube-worlds', cubeCover ? cubeWorldsCard(cubeCover) : placeholderCard('cube-worlds-card', 'Cube Worlds', 'Projection Mapping'));
-  cards.set('butter', butterCard());
+  cards.set('butter', butterCard(butterCover));
   const projects = homeOrder.map(id => cards.get(id)).join('');
   // Keep the section labels and the Instagram button from the original section.
   const heading = ['comp-mtc2wbc61', 'comp-mtc2wbc71'].map(id => extractDiv(html, id)).join('');
-  const instagram = extractDiv(html, 'comp-mtc6h16s');
+  const instagram = ''; // Instagram button removed from the home page.
   return replaceDivContents(
     html,
     'data-mesh-id="comp-mtc2wbc3inlineContent-gridContainer"',

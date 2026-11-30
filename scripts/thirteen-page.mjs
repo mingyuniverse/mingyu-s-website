@@ -13,9 +13,9 @@ export function applyThirteenPage(html, paths, css) {
     <header class="pj-header">
       <h1 class="pj-title" id="pj-title">13 Reasons Why<span class="pj-subtitle">Network Branding &amp; Design</span></h1>
       <dl class="pj-meta">
-        <div><dt>Category</dt><dd>Motion · Brand Identity</dd></div>
+        <div><dt>Role</dt><dd>Brand Identity · Title Sequence · Motion</dd></div>
+        <div><dt>Tools</dt><dd>After Effects · Photoshop · Illustrator</dd></div>
         <div><dt>Year</dt><dd>2026</dd></div>
-        <div><dt>Deliverables</dt><dd>Title sequence · Episode cards · Social</dd></div>
       </dl>
     </header>
 
@@ -26,11 +26,6 @@ export function applyThirteenPage(html, paths, css) {
       <div class="pj-story-body">
         <p>13 Reasons Why follows Clay Jensen as he listens to a set of cassette tapes left by Hannah Baker. This redesign builds the series' identity from those tapes, using handwritten marks, worn paper, fragmented close-ups and analog textures to reach a young adult audience through emotional realism, memory and mystery.</p>
         <p>The original branding set a serious teen-drama tone, but the cassette was never expanded into a flexible system, and the title treatment changed between the poster and the title sequence. The new title builds a red play icon into the typography, so every touchpoint reads as one identity. In motion, a moment of blur and refocus suggests distorted memory before the play icon activates the title, like a recorded confession being played back.</p>
-        <ul class="pj-facts">
-          <li><b>Role:</b> Personal project</li>
-          <li><b>Title sequence:</b> 0:15</li>
-          <li><b>Format:</b> 1920 × 1080</li>
-        </ul>
       </div>
     </section>
 
@@ -40,9 +35,7 @@ export function applyThirteenPage(html, paths, css) {
       <figure class="pj-wide pj-hero-film">${film('episode-cards.mp4', '13 Reasons Why episode cards', 'cards-poster.jpg')}</figure>
     </section>
 
-    <section class="pj-section" aria-labelledby="pj-platforms">
-      <p class="pj-label">Platforms</p>
-      <h2 class="pj-h2" id="pj-platforms">Netflix and Instagram</h2>
+    <section class="pj-section" aria-label="Netflix and Instagram">
       <div class="pj-stagger">
         <figure>${loop('social-platform.mp4', 'Netflix title page with the new identity')}<figcaption>Netflix title page</figcaption></figure>
         <figure><img src="${src('instagram.jpg')}" alt="Three Instagram post and story mockups with the new title" width="1434" height="812" loading="lazy"><figcaption>Instagram posts and story</figcaption></figure>
@@ -50,7 +43,7 @@ export function applyThirteenPage(html, paths, css) {
     </section>
 
     <section class="pj-section" aria-label="Brand identity">
-      <figure class="pj-wide"><img src="${src('brand-system.jpg')}" alt="Logo in Garamond with a red play icon; Abril Fatface, Adobe Garamond Pro and Fastpen type; five-color palette" width="1920" height="1080" loading="lazy"><figcaption>Garamond logo with a play icon · Abril Fatface, Adobe Garamond Pro and Fastpen · charcoal, gray, beige, off-white and red</figcaption></figure>
+      <figure class="pj-wide pj-brand"><img src="${src('brand-system.jpg')}" alt="Logo in Garamond with a red play icon; Abril Fatface, Adobe Garamond Pro and Fastpen type; five-color palette" width="1920" height="1080" loading="lazy"><figcaption>Garamond logo with a play icon · Abril Fatface, Adobe Garamond Pro and Fastpen · charcoal, gray, beige, off-white and red</figcaption></figure>
     </section>
 
     <section class="pj-section" aria-labelledby="pj-process">
@@ -70,6 +63,7 @@ export function applyThirteenPage(html, paths, css) {
     .pj-thirteen-dark .pj-story-body p { color: #e8e8e8; }
     .pj-thirteen-dark .pj-meta { border-top: 0; padding-top: 0; }
     .pj-thirteen-dark .pj-wide img { border-color: #242424; }
+    .pj-thirteen-dark .pj-brand img { border: 0 !important; background: transparent; mix-blend-mode: lighten; }
     #SITE_HEADER, #SITE_FOOTER { background: #080808 !important; }
     #SITE_HEADER :is(a, p, span, div),
     #SITE_FOOTER :is(a, p, span, div) { color: #fff !important; }

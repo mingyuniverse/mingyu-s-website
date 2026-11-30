@@ -5,14 +5,19 @@ import {createHash} from 'node:crypto';
 import {applySeo, canonicalFor, siteOrigin} from './seo.mjs';
 import {applyBiography, biographyScript} from './biography.mjs';
 import {applyNothingPage, nothingFiles} from './nothing-page.mjs';
-import {applyRoomDesign, roomFiles} from './room-design.mjs';
+import {applyRoomDesign, roomFiles, roomRoute} from './room-design.mjs';
 import {thirteenFiles} from './thirteen-reasons.mjs';
 import {applyThirteenPage, thirteenPageFiles, thirteenRoute} from './thirteen-page.mjs';
 import {applyStillLife, stillLifeFiles} from './still-life.mjs';
 import {applyStillLifePage, stillLifePageFiles, stillLifeRoute} from './still-life-page.mjs';
 import {applyAppleMusic, appleMusicFiles} from './apple-music.mjs';
 import {applyMome729Video, mome729Files} from './mome729-videos.mjs';
-import {applyAmtrak, amtrakFiles, amtrakRoute} from './amtrak.mjs';
+import {applyNineteenPage, nineteenFiles, nineteenRoute} from './nineteen-page.mjs';
+import {applyTwlohaPage, twlohaFiles, twlohaRoute} from './twloha-page.mjs';
+import {applyButterPage, butterFiles, butterRoute} from './butter-page.mjs';
+import {addProjectPager} from './project-pager.mjs';
+import {addSiteContact, cvFile} from './site-contact.mjs';
+import {applyAmtrak, amtrakFiles, amtrakRoute, amtrakCover} from './amtrak.mjs';
 import {removeHostedRuntime, independentDocument} from './independent.mjs';
 import {applyCollections} from './collections.mjs';
 import {applyHomeProjects} from './home-projects.mjs';
@@ -52,6 +57,21 @@ const mome729Assets = Object.fromEntries(mome729Files.map(file => {
   return [file, {content, path: `assets/mome729/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
 }));
 const mome729Paths = Object.fromEntries(Object.entries(mome729Assets).map(([file, asset]) => [file, asset.path]));
+const nineteenAssets = Object.fromEntries(nineteenFiles.map(file => {
+  const content = readFileSync(resolve(root, 'assets/projects/1984', file));
+  return [file, {content, path: `assets/1984/${file.slice(0, -4).replaceAll('/', '-')}.${fingerprint(content)}${file.slice(-4)}`}];
+}));
+const butterAssets = Object.fromEntries(butterFiles.map(file => {
+  const content = readFileSync(resolve(root, 'assets/projects/butter', file));
+  return [file, {content, path: `assets/butter/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
+}));
+const butterPaths = Object.fromEntries(Object.entries(butterAssets).map(([file, asset]) => [file, asset.path]));
+const twlohaAssets = Object.fromEntries(twlohaFiles.map(file => {
+  const content = readFileSync(resolve(root, 'assets/projects/twloha', file));
+  return [file, {content, path: `assets/twloha/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
+}));
+const twlohaPaths = Object.fromEntries(Object.entries(twlohaAssets).map(([file, asset]) => [file, asset.path]));
+const nineteenPaths = Object.fromEntries(Object.entries(nineteenAssets).map(([file, asset]) => [file, asset.path]));
 const appleMusicAssets = Object.fromEntries(appleMusicFiles.map(file => {
   const content = readFileSync(resolve(root, 'assets/projects/apple-music', file));
   return [file, {content, path: `assets/apple-music/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
@@ -86,7 +106,7 @@ const cubeAssets = Object.fromEntries(cubeWorldsFiles.map(file => {
 }));
 const cubePaths = Object.fromEntries(Object.entries(cubeAssets).map(([file, asset]) => [file, asset.path]));
 // Routes built from another page's captured shell.
-const sourceRoutes = new Map([[cubeWorldsRoute, cubeWorldsSource], [stillLifeRoute, 'not'], [thirteenRoute, 'not']]);
+const sourceRoutes = new Map([[cubeWorldsRoute, cubeWorldsSource], [stillLifeRoute, 'not'], [thirteenRoute, 'not'], [roomRoute, 'not'], [nineteenRoute, 'not'], [twlohaRoute, 'not'], [butterRoute, 'not']]);
 const heroAssets = Object.fromEntries(['hero-loop.mp4', 'hero-poster.webp'].map(file => {
   const content = readFileSync(resolve(root, 'assets/media', file));
   const extension = file.slice(file.lastIndexOf('.'));
@@ -112,11 +132,14 @@ function adapt(html, mobile, route) {
   if (!mobile) html = applyFluidDesktop(html, {referenceWidth: desktopLayouts[route]});
   if (route === 'about') html = applyAbout(html);
   if (route === 'selected-work') html = applyCollectionIndex(html);
-  if (route === '') html = applyHomeProjects(html, {mobile, cubeCover: {video: cubePaths['cover.mp4'], poster: cubePaths['cover-poster.jpg']}, videoCovers: {'comp-mvqvldh5': {video: nothingPaths['cover.mp4'], poster: nothingPaths['cover-poster.jpg'], href: './not'}, 'comp-mtc2wbcb2': {video: stillCoverAssets['cover.mp4'].path, poster: stillCoverAssets['cover-poster.jpg'].path, href: './butter'}, 'comp-mtc4ixz1': {video: thirteenAssets['cover.mp4'].path, poster: thirteenAssets['cover-poster.jpg'].path, href: './13reasons-why'}, 'comp-mtc4xx77': {video: roomAssets['main.mp4'].path, poster: roomAssets['A1_01.jpg'].path, href: './weverse', loopSeconds: 4.2}}});
+  if (route === '') html = applyHomeProjects(html, {mobile, butterCover: {video: butterPaths['cover.mp4'], poster: butterPaths['cover-poster.jpg']}, cubeCover: {video: cubePaths['cover.mp4'], poster: cubePaths['cover-poster.jpg']}, videoCovers: {'comp-mvqvldh5': {video: nothingPaths['cover.mp4'], poster: nothingPaths['cover-poster.jpg'], href: './not'}, 'comp-mtc2wbcb2': {video: stillCoverAssets['cover.mp4'].path, poster: stillCoverAssets['cover-poster.jpg'].path, href: './butter'}, 'comp-mtc4ixz1': {video: thirteenAssets['cover.mp4'].path, poster: thirteenAssets['cover-poster.jpg'].path, href: './13reasons-why'}, 'comp-mtc4xx77': {video: roomAssets['main.mp4'].path, poster: roomAssets['A1_01.jpg'].path, href: './weverse', loopSeconds: 4.2}, 'comp-mtc4al72': {video: twlohaPaths['cover.mp4'], poster: twlohaPaths['cover-poster.jpg'], href: './towriteloveonherarms'}, 'comp-mtc4uugv': {video: nineteenPaths['cover.mp4'], poster: nineteenPaths['cover-poster.jpg'], href: './1984'}, 'comp-mtc3ebrh': {video: amtrakPaths[amtrakCover.video], poster: amtrakPaths[amtrakCover.poster], href: './portfolio-collections/motion-media-design/project-title-4'}}});
   if (route === cubeWorldsRoute) html = applyCubeWorlds(html, cubePaths, projectPageCss);
   html = applyCollections(html, route);
-  if (html.includes('id="comp-mtbucj2u"')) html = applyAmtrak(html, amtrakPaths);
-  html = applyMome729Video(html, mome729Paths, route);
+  if (route === butterRoute) html = applyButterPage(html, butterPaths, projectPageCss);
+  else if (html.includes('id="comp-mtbucj2u"')) html = applyAmtrak(html, amtrakPaths, projectPageCss);
+  if (route === nineteenRoute) html = applyNineteenPage(html, nineteenPaths, mome729Paths['1984.mp4'], projectPageCss);
+  else if (route === twlohaRoute) html = applyTwlohaPage(html, twlohaPaths, mome729Paths['twloha.mp4'], projectPageCss);
+  else html = applyMome729Video(html, mome729Paths, route);
   if (route === 'apple-music') {
     html = applyAppleMusic(html, Object.fromEntries(Object.entries(appleMusicAssets).map(([file, asset]) => [file, asset.path])));
   }
@@ -129,11 +152,13 @@ function adapt(html, mobile, route) {
     html = applyNothingPage(html, nothingPaths, projectPageCss);
   }
   if (route === 'weverse') {
-    html = applyRoomDesign(html, Object.fromEntries(Object.entries(roomAssets).map(([file, asset]) => [file, asset.path])));
+    html = applyRoomDesign(html, Object.fromEntries(Object.entries(roomAssets).map(([file, asset]) => [file, asset.path])), projectPageCss);
   }
   if (route === '13reasons-why') {
     html = applyThirteenPage(html, Object.fromEntries(Object.entries(thirteenAssets).map(([file, asset]) => [file, asset.path])), projectPageCss);
   }
+  html = addProjectPager(html, route);
+  html = addSiteContact(html, route);
   if (html.includes('id="comp-mh5d44jq"')) {
     html = applyBiography(html).replace(/<\/head>/i, `<script>${biographyScript}</script></head>`);
   }
@@ -163,6 +188,24 @@ function adapt(html, mobile, route) {
   return independentDocument(html.replace(/<\/head>/i, `<style id="portfolio-project-hover">${projectHoverCss}</style><script>${seoScript}</script></head>`), route);
 }
 
+// Share preview image for each project page (and the home page).
+function shareImageFor(route) {
+  const images = {
+    '': cubePaths['cover-poster.jpg'],
+    [cubeWorldsRoute]: cubePaths['cover-poster.jpg'],
+    not: nothingPaths['cover-poster.jpg'],
+    butter: stillCoverAssets['cover-poster.jpg'].path,
+    '13reasons-why': thirteenAssets['cover-poster.jpg'].path,
+    'portfolio-collections/motion-media-design/project-title-4': amtrakPaths[amtrakCover.poster],
+    weverse: roomAssets['A1_01.jpg'].path,
+    [nineteenRoute]: nineteenPaths['cover-poster.jpg'],
+    [twlohaRoute]: twlohaPaths['cover-poster.jpg'],
+    [butterRoute]: butterPaths['cover-poster.jpg'],
+  };
+  const path = images[route];
+  return path ? `<meta property="og:image" content="${siteOrigin}/${path}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${siteOrigin}/${path}">` : '';
+}
+
 function entry(html, route, desktopVersion, responsiveVersion) {
   const alias = projectAliases.get(route);
   const title = html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || 'Mingyu Du Portfolio';
@@ -172,7 +215,7 @@ function entry(html, route, desktopVersion, responsiveVersion) {
   const structuredData = route ? '' : html.match(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi)?.join('') || '';
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>${description}${verification}${structuredData}<meta property="og:site_name" content="Mingyuniverse"><link rel="canonical" href="${canonical}">${route === '' ? heroPreload() : ''}
+<title>${title}</title>${description}${verification}${structuredData}<meta property="og:site_name" content="Mingyuniverse"><meta property="og:title" content="${title}">${shareImageFor(route)}<link rel="canonical" href="${canonical}">${route === '' ? heroPreload() : ''}
 <style>html,body{margin:0;background:#fff;color:#211d38}#page-loading{min-height:100svh;display:grid;place-content:center;text-align:center;font:16px/1.5 system-ui,sans-serif}#page-loading p{margin:8px}#page-loading button{font:inherit;padding:10px 18px}</style>
 <script>
 ${deviceLayout}
@@ -206,6 +249,12 @@ for (const asset of Object.values(stillLifeAssets)) writeFileSync(resolve(out, a
 for (const asset of Object.values(stillCoverAssets)) writeFileSync(resolve(out, asset.path), asset.content);
 mkdirSync(resolve(out, 'assets/apple-music'), {recursive: true});
 for (const asset of Object.values(appleMusicAssets)) writeFileSync(resolve(out, asset.path), asset.content);
+mkdirSync(resolve(out, 'assets/butter'), {recursive: true});
+for (const asset of Object.values(butterAssets)) writeFileSync(resolve(out, asset.path), asset.content);
+mkdirSync(resolve(out, 'assets/twloha'), {recursive: true});
+for (const asset of Object.values(twlohaAssets)) writeFileSync(resolve(out, asset.path), asset.content);
+mkdirSync(resolve(out, 'assets/1984'), {recursive: true});
+for (const asset of Object.values(nineteenAssets)) writeFileSync(resolve(out, asset.path), asset.content);
 mkdirSync(resolve(out, 'assets/mome729'), {recursive: true});
 for (const asset of Object.values(mome729Assets)) writeFileSync(resolve(out, asset.path), asset.content);
 for (const asset of Object.values(amtrakAssets)) {
@@ -224,11 +273,25 @@ for (const route of routes) {
   writeFileSync(resolve(directory, 'view-mobile.html'), responsiveDocument);
   writeFileSync(resolve(directory, 'index.html'), entry(desktopDocument, route, fingerprint(desktopDocument), fingerprint(responsiveDocument)));
 }
+// Old Wix addresses now point at the rebuilt project pages.
+const redirects = new Map([
+  ['portfolio-collections/motion-media-design/project-title-2', '1984'],
+  ['portfolio-collections/motion-media-design/project-title-6', 'towriteloveonherarms'],
+  ['portfolio-collections/motion-media-design', ''],
+]);
+for (const [from, to] of redirects) {
+  const target = '../'.repeat(from.split('/').length) + (to ? `${to}/` : '');
+  const page = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mingyuniverse</title><link rel="canonical" href="${canonicalFor(to)}"><meta http-equiv="refresh" content="0; url=${target}"><script>location.replace(new URL(${JSON.stringify(target)}, location.href));</script></head><body><a href="${target}">Continue</a></body></html>`;
+  mkdirSync(resolve(out, from), {recursive: true});
+  for (const file of ['index.html', 'view-desktop.html', 'view-mobile.html']) writeFileSync(resolve(out, from, file), page);
+}
 mkdirSync(resolve(out, 'home'), {recursive: true});
 writeFileSync(resolve(out, 'home/index.html'), '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mingyuniverse</title><script>location.replace(new URL("../", location.href));</script></head><body><a href="../">Home</a></body></html>');
+mkdirSync(resolve(out, 'assets/cv'), {recursive: true});
+writeFileSync(resolve(out, cvFile), readFileSync(resolve(root, cvFile)));
 writeFileSync(resolve(out, 'CNAME'), 'mingyuniverse.com\n');
 writeFileSync(resolve(out, '.nojekyll'), '');
 writeFileSync(resolve(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap.xml\n`);
-const indexedRoutes = routes.filter(route => !['blank', 'fullscreen-page'].includes(route));
+const indexedRoutes = routes.filter(route => !['blank', 'fullscreen-page'].includes(route) && !redirects.has(route));
 writeFileSync(resolve(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexedRoutes.map(route => `  <url><loc>${canonicalFor(route)}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`Built ${routes.length} routes with desktop and phone layouts for GitHub Pages.`);
