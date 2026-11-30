@@ -4,10 +4,12 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {applySeo, canonicalFor, siteOrigin} from './seo.mjs';
 import {applyBiography, biographyScript} from './biography.mjs';
-import {applyNothingVideos, nothingVideos} from './nothing-videos.mjs';
+import {applyNothingPage, nothingFiles} from './nothing-page.mjs';
 import {applyRoomDesign, roomFiles} from './room-design.mjs';
-import {applyThirteenReasons, thirteenFiles} from './thirteen-reasons.mjs';
+import {thirteenFiles} from './thirteen-reasons.mjs';
+import {applyThirteenPage, thirteenPageFiles, thirteenRoute} from './thirteen-page.mjs';
 import {applyStillLife, stillLifeFiles} from './still-life.mjs';
+import {applyStillLifePage, stillLifePageFiles, stillLifeRoute} from './still-life-page.mjs';
 import {applyAppleMusic, appleMusicFiles} from './apple-music.mjs';
 import {applyMome729Video, mome729Files} from './mome729-videos.mjs';
 import {applyAmtrak, amtrakFiles, amtrakRoute} from './amtrak.mjs';
@@ -17,6 +19,7 @@ import {applyHomeProjects} from './home-projects.mjs';
 import {applyFluidDesktop} from './fluid-home.mjs';
 import {applyAbout} from './about.mjs';
 import {applyCollectionIndex} from './collection-index.mjs';
+import {applyCubeWorlds, cubeWorldsFiles, cubeWorldsRoute, cubeWorldsSource} from './cube-worlds.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'dist');
@@ -30,6 +33,7 @@ const projectHoverCss = readFileSync(resolve(root, 'assets/project-hover.css'), 
 const fluidHomeCss = readFileSync(resolve(root, 'assets/fluid-home.css'), 'utf8');
 const fluidDesktopCss = readFileSync(resolve(root, 'assets/fluid-desktop.css'), 'utf8');
 const desktopLayouts = JSON.parse(readFileSync(resolve(root, 'assets/desktop-layouts.json'), 'utf8'));
+const projectPageCss = readFileSync(resolve(root, 'assets/project-page.css'), 'utf8');
 const seoScript = readFileSync(resolve(root, 'assets/seo.js'), 'utf8');
 const fingerprint = content => createHash('sha256').update(content).digest('hex').slice(0, 12);
 const amtrakAssets = Object.fromEntries(amtrakFiles.map(file => {
@@ -52,22 +56,37 @@ const appleMusicAssets = Object.fromEntries(appleMusicFiles.map(file => {
   const content = readFileSync(resolve(root, 'assets/projects/apple-music', file));
   return [file, {content, path: `assets/apple-music/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
 }));
-const stillLifeAssets = Object.fromEntries(stillLifeFiles.map(file => {
+const stillLifeAssets = Object.fromEntries([...new Set([...stillLifeFiles, ...stillLifePageFiles])].map(file => {
   const content = readFileSync(resolve(root, 'assets/projects/still-life', file));
   return [file, {content, path: `assets/still-life/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
 }));
-const nothingAssets = Object.fromEntries(Object.values(nothingVideos).map(file => {
+const nothingAssets = Object.fromEntries(nothingFiles.map(file => {
   const content = readFileSync(resolve(root, 'assets/projects/nothing', file));
-  return [file, {content, path: `assets/nothing/${file.slice(0, -4)}.${fingerprint(content)}.mp4`}];
+  const extension = file.slice(file.lastIndexOf('.'));
+  return [file, {content, path: `assets/nothing/${file.slice(0, -extension.length)}.${fingerprint(content)}${extension}`}];
 }));
+const nothingPaths = Object.fromEntries(Object.entries(nothingAssets).map(([file, asset]) => [file, asset.path]));
 const roomAssets = Object.fromEntries(roomFiles.map(file => {
   const content = readFileSync(resolve(root, 'assets/projects/room-design', file));
   return [file, {content, path: `assets/room-design/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
 }));
-const thirteenAssets = Object.fromEntries(thirteenFiles.map(file => {
+const thirteenAssets = Object.fromEntries([...new Set([...thirteenFiles, ...thirteenPageFiles])].map(file => {
   const content = readFileSync(resolve(root, 'assets/projects/13-reasons-why', file));
   return [file, {content, path: `assets/13-reasons-why/${file.slice(0, -4)}.${fingerprint(content)}${file.slice(-4)}`}];
 }));
+const stillCoverAssets = Object.fromEntries(['cover.mp4', 'cover-poster.jpg'].map(file => {
+  const content = readFileSync(resolve(root, 'assets/projects/still-life', file));
+  const extension = file.slice(file.lastIndexOf('.'));
+  return [file, {content, path: `assets/still-life/${file.slice(0, -extension.length)}.${fingerprint(content)}${extension}`}];
+}));
+const cubeAssets = Object.fromEntries(cubeWorldsFiles.map(file => {
+  const content = readFileSync(resolve(root, 'assets/projects/cube-worlds', file));
+  const extension = file.slice(file.lastIndexOf('.'));
+  return [file, {content, path: `assets/cube-worlds/${file.slice(0, -extension.length)}.${fingerprint(content)}${extension}`}];
+}));
+const cubePaths = Object.fromEntries(Object.entries(cubeAssets).map(([file, asset]) => [file, asset.path]));
+// Routes built from another page's captured shell.
+const sourceRoutes = new Map([[cubeWorldsRoute, cubeWorldsSource], [stillLifeRoute, 'not'], [thirteenRoute, 'not']]);
 const heroAssets = Object.fromEntries(['hero-loop.mp4', 'hero-poster.webp'].map(file => {
   const content = readFileSync(resolve(root, 'assets/media', file));
   const extension = file.slice(file.lastIndexOf('.'));
@@ -93,24 +112,27 @@ function adapt(html, mobile, route) {
   if (!mobile) html = applyFluidDesktop(html, {referenceWidth: desktopLayouts[route]});
   if (route === 'about') html = applyAbout(html);
   if (route === 'selected-work') html = applyCollectionIndex(html);
-  if (route === '') html = applyHomeProjects(html, {mobile});
+  if (route === '') html = applyHomeProjects(html, {mobile, cubeCover: {video: cubePaths['cover.mp4'], poster: cubePaths['cover-poster.jpg']}, videoCovers: {'comp-mvqvldh5': {video: nothingPaths['cover.mp4'], poster: nothingPaths['cover-poster.jpg'], href: './not'}, 'comp-mtc2wbcb2': {video: stillCoverAssets['cover.mp4'].path, poster: stillCoverAssets['cover-poster.jpg'].path, href: './butter'}, 'comp-mtc4ixz1': {video: thirteenAssets['cover.mp4'].path, poster: thirteenAssets['cover-poster.jpg'].path, href: './13reasons-why'}}});
+  if (route === cubeWorldsRoute) html = applyCubeWorlds(html, cubePaths, projectPageCss);
   html = applyCollections(html, route);
   if (html.includes('id="comp-mtbucj2u"')) html = applyAmtrak(html, amtrakPaths);
   html = applyMome729Video(html, mome729Paths, route);
   if (route === 'apple-music') {
     html = applyAppleMusic(html, Object.fromEntries(Object.entries(appleMusicAssets).map(([file, asset]) => [file, asset.path])));
   }
-  if (route === 'butter' || route === 'blank') {
+  if (route === stillLifeRoute) {
+    html = applyStillLifePage(html, Object.fromEntries(Object.entries(stillLifeAssets).map(([file, asset]) => [file, asset.path])), projectPageCss);
+  } else if (route === 'blank') {
     html = applyStillLife(html, Object.fromEntries(Object.entries(stillLifeAssets).map(([file, asset]) => [file, asset.path])));
   }
   if (route === 'not') {
-    html = applyNothingVideos(html, Object.fromEntries(Object.entries(nothingAssets).map(([file, asset]) => [file, asset.path])));
+    html = applyNothingPage(html, nothingPaths, projectPageCss);
   }
   if (route === 'weverse') {
     html = applyRoomDesign(html, Object.fromEntries(Object.entries(roomAssets).map(([file, asset]) => [file, asset.path])));
   }
   if (route === '13reasons-why') {
-    html = applyThirteenReasons(html, Object.fromEntries(Object.entries(thirteenAssets).map(([file, asset]) => [file, asset.path])));
+    html = applyThirteenPage(html, Object.fromEntries(Object.entries(thirteenAssets).map(([file, asset]) => [file, asset.path])), projectPageCss);
   }
   if (html.includes('id="comp-mh5d44jq"')) {
     html = applyBiography(html).replace(/<\/head>/i, `<script>${biographyScript}</script></head>`);
@@ -170,6 +192,8 @@ rmSync(out, {recursive: true, force: true});
 mkdirSync(out, {recursive: true});
 mkdirSync(resolve(out, 'assets'), {recursive: true});
 if (existsSync(resolve(root, 'assets/localized'))) cpSync(resolve(root, 'assets/localized'), resolve(out, 'assets/localized'), {recursive:true});
+mkdirSync(resolve(out, 'assets/cube-worlds'), {recursive: true});
+for (const asset of Object.values(cubeAssets)) writeFileSync(resolve(out, asset.path), asset.content);
 for (const asset of Object.values(heroAssets)) writeFileSync(resolve(out, asset.path), asset.content);
 mkdirSync(resolve(out, 'assets/nothing'), {recursive: true});
 for (const asset of Object.values(nothingAssets)) writeFileSync(resolve(out, asset.path), asset.content);
@@ -179,6 +203,7 @@ mkdirSync(resolve(out, 'assets/13-reasons-why'), {recursive: true});
 for (const asset of Object.values(thirteenAssets)) writeFileSync(resolve(out, asset.path), asset.content);
 mkdirSync(resolve(out, 'assets/still-life'), {recursive: true});
 for (const asset of Object.values(stillLifeAssets)) writeFileSync(resolve(out, asset.path), asset.content);
+for (const asset of Object.values(stillCoverAssets)) writeFileSync(resolve(out, asset.path), asset.content);
 mkdirSync(resolve(out, 'assets/apple-music'), {recursive: true});
 for (const asset of Object.values(appleMusicAssets)) writeFileSync(resolve(out, asset.path), asset.content);
 mkdirSync(resolve(out, 'assets/mome729'), {recursive: true});
@@ -188,8 +213,9 @@ for (const asset of Object.values(amtrakAssets)) {
   writeFileSync(resolve(out, asset.path), asset.content);
 }
 for (const route of routes) {
-  const desktop = readFileSync(resolve(root, 'pages', route, 'index.html'), 'utf8');
-  const mobile = readFileSync(resolve(root, 'pages-mobile', route, 'index.html'), 'utf8');
+  const source = sourceRoutes.get(route) ?? route;
+  const desktop = readFileSync(resolve(root, 'pages', source, 'index.html'), 'utf8');
+  const mobile = readFileSync(resolve(root, 'pages-mobile', source, 'index.html'), 'utf8');
   const directory = resolve(out, route);
   mkdirSync(directory, {recursive: true});
   const desktopDocument = adapt(desktop, false, route);

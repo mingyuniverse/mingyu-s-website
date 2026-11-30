@@ -81,10 +81,11 @@ console.log(`Verified ${routes.length} routes with desktop/phone documents, self
 
 // Local project media must ship with both layouts and resolve from nested routes.
 const projectPages = [
-  ['not', 'nothing-video', 4, 0],
+  ['not', 'nothing-video', 4, 5],
+  ['cube-worlds', 'cube-worlds-video', 5, 4],
   ['weverse', 'room-design-video', 1, 3],
-  ['13reasons-why', 'thirteen-reasons-video', 4, 0],
-  ['butter', null, 0, 4],
+  ['13reasons-why', 'thirteen-reasons-video', 3, 3],
+  ['butter', 'still-video', 1, 5],
   ['blank', null, 0, 4],
   ['apple-music', 'apple-music-video', 1, 15],
   ['1984', 'mome729-video', 1, 0],
@@ -115,14 +116,15 @@ console.log('Verified all updated project media, cache fingerprints, nested path
 
 for (const layout of ['desktop', 'mobile']) {
   const home = readFileSync(resolve(root, 'dist', `view-${layout}.html`), 'utf8');
-  assert.equal([...home.matchAll(/<a\b[^>]*\bdata-project-cover(?:\s|>)/g)].length, homeProjects.length);
+  assert.equal([...home.matchAll(/\bdata-project-cover(?:\s|>)/g)].length, homeProjects.length);
   for (const [cover, caption, title, medium] of homeProjects) {
-    assert.ok(!home.includes(`<div id="${caption}"`), `Duplicate title caption: ${caption}`);
-    assert.ok(home.includes(`aria-label="${title.replaceAll('&', '&amp;')}" data-project-cover`), `${cover}: title`);
+    if (caption) assert.ok(!home.includes(`<div id="${caption}"`), `Duplicate title caption: ${caption}`);
+    assert.ok(home.includes(`<p class="portfolio-project-name">${title.replaceAll('&', '&amp;')}</p>`), `${cover}: title`);
     assert.ok(home.includes(`<p class="portfolio-project-medium">${medium.replaceAll('&', '&amp;')}</p>`), `${cover}: medium`);
   }
+  assert.ok(!home.includes('<p class="portfolio-project-name">Apple Music</p>'));
 }
-console.log('Verified all eight home cover titles and medium-only captions in both layouts.');
+console.log('Verified the nine ordered home projects in both layouts.');
 for (const layout of ['desktop', 'mobile']) {
   const about = readFileSync(resolve(root, 'dist/about', `view-${layout}.html`), 'utf8');
   assert.ok(about.includes('id="portfolio-about"'));
