@@ -289,6 +289,8 @@ mkdirSync(resolve(out, 'home'), {recursive: true});
 writeFileSync(resolve(out, 'home/index.html'), '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Mingyuniverse</title><script>location.replace(new URL("../", location.href));</script></head><body><a href="../">Home</a></body></html>');
 mkdirSync(resolve(out, 'assets/cv'), {recursive: true});
 writeFileSync(resolve(out, cvFile), readFileSync(resolve(root, cvFile)));
+const atsResumeFile = 'assets/cv/Mingyu_Du_Resume_ATS.pdf';
+cpSync(resolve(root, atsResumeFile), resolve(out, atsResumeFile));
 writeFileSync(resolve(out, 'CNAME'), 'mingyuniverse.com\n');
 writeFileSync(resolve(out, '.nojekyll'), '');
 writeFileSync(resolve(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap.xml\n`);
